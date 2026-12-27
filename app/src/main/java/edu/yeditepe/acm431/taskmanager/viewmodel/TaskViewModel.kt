@@ -54,13 +54,4 @@ class TaskViewModel : ViewModel() {
 
 }
 
-when {
-    // --- TODO Q5-1 (TaskScreen.kt – Satır ~99) ---
-    uiState.isLoading -> {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
-        }
-    }
+
