@@ -1,6 +1,6 @@
+
 package edu.yeditepe.acm431.taskmanager.ui
 
-import android.view.Display
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,17 +40,15 @@ fun TaskScreen(viewModel: TaskViewModel) {
 
     TaskScreenContent(
         uiState = uiState,
-        onAddTask = { title -> viewModel.addTask(title) },
+        onAddTask = { title ->
+            viewModel.addTask(title)
+        },
         onTaskCompletionChange = { taskId, isCompleted ->
             viewModel.updateTaskCompletion(taskId, isCompleted)
         }
     )
 }
 
-/**
- * UI-only screen. Keeping the UI separate from the ViewModel makes it possible
- * to preview the screen in Android Studio with sample data.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskScreenContent(
@@ -62,15 +60,20 @@ fun TaskScreenContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Task Manager") })
+            TopAppBar(
+                title = { Text("Task Manager") }
+            )
         }
     ) { innerPadding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
+
+            // Q2: Task input and Add button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -86,8 +89,12 @@ fun TaskScreenContent(
 
                 Button(
                     onClick = {
-                        // TODO Q2-1: Trim and validate taskTitle.
-                        // If it is not blank, call onAddTask(...) and clear the field.
+                        val trimmedTitle = taskTitle.trim()
+
+                        if (trimmedTitle.isNotBlank()) {
+                            onAddTask(trimmedTitle)
+                            taskTitle = ""
+                        }
                     }
                 ) {
                     Text("Add")
@@ -96,8 +103,8 @@ fun TaskScreenContent(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Q5: Loading, Empty and Content states
             when {
-                // --- TODO Q5-1 (TaskScreen.kt – Satır ~99) ---
                 uiState.isLoading -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -108,19 +115,16 @@ fun TaskScreenContent(
                 }
 
                 uiState.tasks.isEmpty() -> {
-                    // TODO Q5-2: Display a helpful message that there are no tasks.
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "No tasks yet. Add a task above.")
+                        Text("No tasks yet. Add a task above.")
                     }
                 }
 
                 else -> {
-                    // TODO Q1-1: Display uiState.tasks in a LazyColumn.
-                    // Reuse TaskItem for every row.
-                    // onTaskCompletionChange(task.id, newCompletionValue).
+                    // Q1: Display tasks using LazyColumn
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -129,38 +133,30 @@ fun TaskScreenContent(
                             items = uiState.tasks,
                             key = { task -> task.id }
                         ) { task ->
+
                             TaskItem(
                                 task = task,
                                 onCompletionChanged = { newCompletionValue ->
-                                    onTaskCompletionChange(task.id, newCompletionValue)
+                                    // Q2: Checkbox callback
+                                    onTaskCompletionChange(
+                                        task.id,
+                                        newCompletionValue
+                                    )
                                 }
                             )
                         }
                     }
-
-                    // TODO Q2-2: Pass a callback that calls
-
-                    Button(
-                        onClick = {
-                            val trimmedTitle = taskTitle.trim()
-                            if (trimmedTitle.isNotBlank()) {
-                                onAddTask(trimmedTitle)
-                                taskTitle = ""
-                            }
-                        }
-                    ) {
-                        Text("Add")
-                    }
-
                 }
             }
         }
     }
 }
 
+// Preview
 @Preview(showBackground = true, name = "Task Manager - Sample Tasks")
 @Composable
 fun TaskScreenPreview() {
+
     val previewTasks = listOf(
         Task(
             id = 1,
@@ -184,7 +180,10 @@ fun TaskScreenPreview() {
 
     TaskManagerTheme {
         TaskScreenContent(
-            uiState = TaskUiState(tasks = previewTasks, isLoading = false),
+            uiState = TaskUiState(
+                tasks = previewTasks,
+                isLoading = false
+            ),
             onAddTask = {},
             onTaskCompletionChange = { _, _ -> }
         )

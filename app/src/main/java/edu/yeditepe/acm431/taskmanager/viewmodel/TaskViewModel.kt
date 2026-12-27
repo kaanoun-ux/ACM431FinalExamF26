@@ -1,7 +1,9 @@
+
 package edu.yeditepe.acm431.taskmanager.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import edu.yeditepe.acm431.taskmanager.data.Task
 import edu.yeditepe.acm431.taskmanager.data.TaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,38 +22,37 @@ class TaskViewModel : ViewModel() {
         observeTasks()
     }
 
-    /**
-     * Q4 – Observe repository updates and publish them to the UI.
-     */
+    // Q4: Collect repository Flow
     private fun observeTasks() {
         viewModelScope.launch {
-            // TODO Q4-2: Collect repository.observeTasks().
-            // For each emitted list, update _uiState.tasks and set isLoading = false.
-            // The UI should receive every subsequent repository update.
-            _uiState.update { current -> current.copy(isLoading = false) }
+            repository.observeTasks().collect { tasks ->
+                _uiState.update { current ->
+                    current.copy(
+                        tasks = tasks,
+                        isLoading = false
+                    )
+                }
+            }
         }
     }
 
-    /**
-     * Q3 – Add a task through the repository.
-     */
+    // Q3: Add task
     fun addTask(title: String) {
-        // TODO Q3-3: Launch a coroutine in viewModelScope.
-        // Call repository.addTask(title) inside that coroutine.
         viewModelScope.launch {
-            repository.addTask(title)
+            val newTask = Task(
+                id = (_uiState.value.tasks.maxOfOrNull { it.id } ?: 0) + 1,
+                title = title,
+                description = "Added from Task Manager."
+            )
+
+            repository.addTask(newTask)
         }
-
     }
 
-    /**
-     * Q3 – Update a task's completion status through the repository.
-     */
+    // Q3: Update completion
     fun updateTaskCompletion(taskId: Int, isCompleted: Boolean) {
-        // TODO Q3-4: Launch a coroutine in viewModelScope.
-        // Call repository.updateTaskCompletion(taskId, isCompleted).
+        viewModelScope.launch {
+            repository.updateTaskCompletion(taskId, isCompleted)
+        }
     }
-
 }
-
-
