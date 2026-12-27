@@ -38,6 +38,10 @@ class TaskViewModel : ViewModel() {
     fun addTask(title: String) {
         // TODO Q3-3: Launch a coroutine in viewModelScope.
         // Call repository.addTask(title) inside that coroutine.
+        viewModelScope.launch {
+            repository.addTask(title)
+        }
+
     }
 
     /**
@@ -47,4 +51,16 @@ class TaskViewModel : ViewModel() {
         // TODO Q3-4: Launch a coroutine in viewModelScope.
         // Call repository.updateTaskCompletion(taskId, isCompleted).
     }
+
 }
+
+when {
+    // --- TODO Q5-1 (TaskScreen.kt – Satır ~99) ---
+    uiState.isLoading -> {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    }

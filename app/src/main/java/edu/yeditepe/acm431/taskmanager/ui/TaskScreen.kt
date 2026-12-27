@@ -1,6 +1,8 @@
 package edu.yeditepe.acm431.taskmanager.ui
 
+import android.view.Display
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -95,19 +97,61 @@ fun TaskScreenContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             when {
+                // --- TODO Q5-1 (TaskScreen.kt – Satır ~99) ---
                 uiState.isLoading -> {
-                    // TODO Q5-1: Display a CircularProgressIndicator.
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
 
                 uiState.tasks.isEmpty() -> {
                     // TODO Q5-2: Display a helpful message that there are no tasks.
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "No tasks yet. Add a task above.")
+                    }
                 }
 
                 else -> {
                     // TODO Q1-1: Display uiState.tasks in a LazyColumn.
                     // Reuse TaskItem for every row.
-                    // TODO Q2-2: Pass a callback that calls
                     // onTaskCompletionChange(task.id, newCompletionValue).
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(
+                            items = uiState.tasks,
+                            key = { task -> task.id }
+                        ) { task ->
+                            TaskItem(
+                                task = task,
+                                onCompletionChanged = { newCompletionValue ->
+                                    onTaskCompletionChange(task.id, newCompletionValue)
+                                }
+                            )
+                        }
+                    }
+
+                    // TODO Q2-2: Pass a callback that calls
+
+                    Button(
+                        onClick = {
+                            val trimmedTitle = taskTitle.trim()
+                            if (trimmedTitle.isNotBlank()) {
+                                onAddTask(trimmedTitle)
+                                taskTitle = ""
+                            }
+                        }
+                    ) {
+                        Text("Add")
+                    }
+
                 }
             }
         }
